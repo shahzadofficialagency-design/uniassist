@@ -40,7 +40,6 @@ export default function Login() {
           <button disabled={busy} className="mt-6 w-full rounded-lg bg-navy py-3 font-bold text-white hover:bg-navy-light disabled:opacity-50">{busy ? 'Logging in…' : 'Login'}</button>
           <button type="button" onClick={() => setResetMsg('If password reset is enabled by the admin, check your email for a reset link. Otherwise contact the university IT office.')} className="mt-3 w-full text-center text-sm text-navy dark:text-gold-light hover:underline">Forgot password?</button>
           <p className="mt-4 text-center text-sm text-slate-500">New student? <Link to="/register" className="font-bold text-navy dark:text-gold">Create an account</Link></p>
-          <p className="mt-4 rounded-lg bg-bg dark:bg-white/5 p-3 text-xs text-slate-500">Demo accounts (if seeded): student@demo.iub.edu.pk / admin@iub.edu.pk — check the project README for passwords.</p>
         </form>
       </div>
     </div>

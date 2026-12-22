@@ -17,6 +17,12 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
+    # Password for the seeded admin account. Set ADMIN_PASSWORD in the host's
+    # environment (Render generates one via render.yaml). When empty, the
+    # documented demo password is used in dev only; in production no demo
+    # admin/student accounts are seeded at all.
+    admin_password: str = ""
+
     # LLM (optional). provider: none | gemini | groq | ollama
     llm_provider: str = "none"
     llm_api_key: str = ""

@@ -14,6 +14,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..core.config import settings
 from ..core.security import hash_password
 from ..db.models import (
     AdmissionRequirement, Announcement, FeeStructure, PolicyDocument, Program,
@@ -138,14 +139,25 @@ def seed(db: Session, force: bool = False) -> dict:
              "they will be added here as soon as the university publishes them.",
     ))
 
-    # Demo accounts (documented in README; change passwords in production).
-    if db.scalar(select(User).where(User.email == "admin@iub.edu.pk")) is None:
-        db.add(User(name="UniAssist Admin", email="admin@iub.edu.pk",
-                    password_hash=hash_password("Admin@123"), role="admin"))
-    if db.scalar(select(User).where(User.email == "student@demo.iub.edu.pk")) is None:
-        db.add(User(name="Demo Student", email="student@demo.iub.edu.pk",
-                    password_hash=hash_password("Student@123"), role="student",
-                    city="Bahawalpur", inter_marks=72))
+    # Demo accounts. In production the admin is seeded only with the private
+    # ADMIN_PASSWORD from the host environment (never the documented demo
+    # password), and no demo student is created. In dev, the documented
+    # demo accounts are seeded as before so local runs/tests keep working.
+    if settings.environment == "production":
+        if settings.admin_password and \
+                db.scalar(select(User).where(User.email == "admin@iub.edu.pk")) is None:
+            db.add(User(name="UniAssist Admin", email="admin@iub.edu.pk",
+                        password_hash=hash_password(settings.admin_password),
+                        role="admin"))
+    else:
+        if db.scalar(select(User).where(User.email == "admin@iub.edu.pk")) is None:
+            db.add(User(name="UniAssist Admin", email="admin@iub.edu.pk",
+                        password_hash=hash_password(settings.admin_password or "Admin@123"),
+                        role="admin"))
+        if db.scalar(select(User).where(User.email == "student@demo.iub.edu.pk")) is None:
+            db.add(User(name="Demo Student", email="student@demo.iub.edu.pk",
+                        password_hash=hash_password("Student@123"), role="student",
+                        city="Bahawalpur", inter_marks=72))
     db.commit()
     indexed = rebuild_rag_index(db)
     return {"seeded": True, "programs": n_programs, "policy_documents_indexed": indexed}
